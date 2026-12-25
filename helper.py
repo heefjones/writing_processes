@@ -100,27 +100,32 @@ def plot_hist_with_annot(df, col, bins=None, vertical_lines=None, color='blue'):
     # get data
     data = df[col]
 
-    # plot histogram
-    ax = data.plot(kind='hist', bins=bins, figsize=(18, 9), title=f'{col} Distribution', color=color)
+    # compute histogram data
+    counts, bin_edges = np.histogram(data, bins=bins)
+    bin_centers = 0.5 * (bin_edges[1:] + bin_edges[:-1])
 
-    # add vertical lines
+    # plot
+    fig, ax = plt.subplots(figsize=(18, 9))
+    ax.bar(bin_centers, counts, width=np.diff(bin_edges), align='center', color=color, edgecolor='black')
+    ax.set_title(f'{col} Distribution')
+    ax.set_xlabel(col)
+    ax.set_ylabel('Count')
+
+    # add vertical lines and region annotations
     if vertical_lines:
-        # sort vertical lines to ensure correct region division
         vertical_lines = sorted(vertical_lines)
-        
-        # add vertical lines
         for x in vertical_lines:
-            plt.axvline(x=x, color='black', linestyle='dashed', linewidth=2)
-        
-        # compute percentages for each region
+            ax.axvline(x=x, color='black', linestyle='dashed', linewidth=2)
+
         total_count = len(data)
-        prev_x = 0
-        for x in vertical_lines + [data.max()]:  # include max value as final boundary
+        prev_x = data.min()
+        for x in vertical_lines + [data.max()]:
             region_pct = ((data >= prev_x) & (data < x)).sum() / total_count * 100
-            plt.text((prev_x + x) / 2, ax.get_ylim()[1] * 0.9, f'{region_pct:.1f}%', 
-                     color='black', fontsize=12, ha='center', va='center', 
-                     bbox=dict(facecolor='white', alpha=0.8))
+            ax.text((prev_x + x) / 2, max(counts) * 0.9, f'{region_pct:.1f}%',
+                    color='black', fontsize=12, ha='center', va='center',
+                    bbox=dict(facecolor='white', alpha=0.8))
             prev_x = x
+
     plt.show()
 
 #-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------#
